@@ -1,0 +1,137 @@
+{
+  "verifiedOn": "2026-11-28",
+  "timezone": "America/Lima",
+  "backend": {
+    "sourceCommit": "620dc9b822ea90444d316c543841a0a39dbc14fa",
+    "command": "mvn -B clean verify",
+    "jdkExecution": 27,
+    "javaTarget": 21,
+    "result": "BUILD SUCCESS",
+    "totals": {
+      "tests": 37,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "suites": [
+      {
+        "name": "com.neurosync.kinemo.child.ChildApiTest",
+        "tests": "1",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "21.888"
+      },
+      {
+        "name": "com.neurosync.kinemo.clinicalguidanceroutine.domain.model.ClinicalGuidelineDomainTest",
+        "tests": "1",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.011"
+      },
+      {
+        "name": "com.neurosync.kinemo.clinicalguidanceroutine.domain.model.RoutineDomainTest",
+        "tests": "2",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.013"
+      },
+      {
+        "name": "com.neurosync.kinemo.clinicalguidanceroutine.interfaces.rest.Bc04IntegrationTest",
+        "tests": "4",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "5.869"
+      },
+      {
+        "name": "com.neurosync.kinemo.crisisalert.domain.model.CrisisAlertTest",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.009"
+      },
+      {
+        "name": "com.neurosync.kinemo.crisisalert.interfaces.rest.CrisisAlertIntegrationTest",
+        "tests": "2",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.792"
+      },
+      {
+        "name": "com.neurosync.kinemo.crisisalert.interfaces.rest.ProfessionalBraceletIntegrationTest",
+        "tests": "5",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "3.243"
+      },
+      {
+        "name": "com.neurosync.kinemo.crisisalert.interfaces.rest.SimulatedBraceletIntegrationTest",
+        "tests": "4",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "1.09"
+      },
+      {
+        "name": "com.neurosync.kinemo.iam.IamIntegrationTest",
+        "tests": "5",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "12.457"
+      },
+      {
+        "name": "com.neurosync.kinemo.infrastructure.config.CareContextsIntegrationTest",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "8.167"
+      },
+      {
+        "name": "com.neurosync.kinemo.infrastructure.demo.PublicDemoApiTest",
+        "tests": "2",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "3.512"
+      },
+      {
+        "name": "com.neurosync.kinemo.observationhistory.HistoryApiTest",
+        "tests": "5",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "5.567"
+      }
+    ]
+  },
+  "frontend": {
+    "sourceCommit": "9fd595d8aa59f72a22594edd5448c1fdc867212f",
+    "commands": [
+      "npm ci --prefer-offline",
+      "npm test -- --watch=false --browsers=ChromeHeadless",
+      "npm run build"
+    ],
+    "browser": "Chrome Headless 158",
+    "tests": 48,
+    "failures": 0,
+    "build": "SUCCESS",
+    "warnings": [
+      "BC03 component CSS 4.32 kB exceeds 4 kB warning",
+      "BC05 component CSS 7.54 kB exceeds 4 kB warning; both below 8 kB failure limit"
+    ]
+  },
+  "http": {
+    "environment": "local isolated H2 in memory",
+    "requests": 33,
+    "result": "PASS",
+    "transcript": "local-http.json"
+  }
+}
