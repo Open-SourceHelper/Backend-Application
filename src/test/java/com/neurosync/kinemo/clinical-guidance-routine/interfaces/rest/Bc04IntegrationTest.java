@@ -16,6 +16,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class Bc04IntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;
+    @Autowired com.neurosync.kinemo.clinicalguidanceroutine.infrastructure.config.PracticalGuideCatalog catalog;
+    @Autowired com.neurosync.kinemo.clinicalguidanceroutine.infrastructure.persistence.SpringDataPracticalGuideRepository guideRows;
+    @Test void catalogPersistsWithoutDuplicatesAndRequiresChildAccess() throws Exception {
+        long before=guideRows.count();catalog.run(null);catalog.run(null);
+        org.junit.jupiter.api.Assertions.assertEquals(before,guideRows.count());
+        mvc.perform(get("/api/v1/practical-guides").param("childId","child-001").param("category","SEGUIMIENTO")
+            .with(httpBasic("caregiver-alert-001","demo123")))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].title").value("Registrar una observación útil"));
+        mvc.perform(get("/api/v1/practical-guides").param("childId","child-other")
+            .with(httpBasic("caregiver-alert-001","demo123"))).andExpect(status().isForbidden());
+    }
     @Test void parentCreatesAndCaregiverExecutesRoutine() throws Exception {
         String body=mvc.perform(post("/api/v1/routines")
                     .with(httpBasic("parent-demo-001","demo123"))

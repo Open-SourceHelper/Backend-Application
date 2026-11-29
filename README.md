@@ -76,3 +76,7 @@ Las pruebas antiguas activan explícitamente legacy-demo. Sus cuentas y su contr
 - [Evidencias, respuestas HTTP y pruebas](docs/release-verification.md)
 
 La documentación se consulta sin cuenta. Para ejecutar operaciones con datos hay que registrarse e iniciar sesión; el token se pega en **Authorize → bearerAuth**. No existen credenciales compartidas de evaluación. Los perfiles `public-demo` y `legacy-demo` son antecedentes o fixtures; no son el modo publicado. Las funciones pendientes están declaradas en la evidencia, no se consideran terminadas por aparecer en diagramas.
+
+## Catálogo y flujo de cuidado
+
+BC04 instala tres guías generales de uso en los perfiles local, evaluation, dev y prod. La carga usa identificadores estables: un reinicio no duplica ni sobrescribe las guías existentes y no crea cuentas, pacientes ni asignaciones. Las consultas requieren acceso al perfil infantil. Las indicaciones individuales se guardan como pautas DRAFT y se comparten al publicar (PUBLISHED). Los cuidadores aceptan invitaciones; los psicólogos reciben una autorización directa de la familia mediante `/children/{childId}/professionals`.

@@ -48,9 +48,19 @@ try {
   const child=await request('POST','/api/v1/children',201,{firstName:'Paciente',lastName:'Verificación HTTP',birthDate:'2018-04-14'},family.token);
   const root='/api/v1/children/'+child.id;
   await request('GET',root,403,undefined,caregiver.token);
+  await request('GET','/api/v1/practical-guides?childId='+child.id,403,undefined,caregiver.token);
   const invitation=await request('POST',root+'/care-network/invitations',201,{email:caregiver.email,permissions:['canReadChildProfile']},family.token);
   await request('POST',root+'/care-network/invitations/'+invitation.invitations[0].id+'/accept',204,undefined,caregiver.token);
   await request('POST',root+'/professionals',204,{email:professional.email},family.token);
+  const guides=await request('GET','/api/v1/practical-guides?childId='+child.id,200,undefined,caregiver.token);
+  assert.ok(guides.length>=3);
+  assert.equal((await request('GET','/api/v1/practical-guides?childId='+child.id+'&category=SEGUIMIENTO',200,undefined,caregiver.token)).length,1);
+  assert.equal((await request('GET','/api/v1/practical-guides?childId='+child.id+'&term=no-match-'+randomUUID(),200,undefined,caregiver.token)).length,0);
+  const guideline=await request('POST','/api/v1/clinical-guidelines',201,{childId:String(child.id),title:'Pauta de prueba del flujo',instructions:'Contenido ficticio para verificar borrador y publicación.'},professional.token);
+  assert.equal(guideline.status,'DRAFT');
+  assert.ok(!(await request('GET','/api/v1/clinical-guidelines?childId='+child.id,200,undefined,caregiver.token)).some(row=>row.id===guideline.id));
+  await request('PATCH','/api/v1/clinical-guidelines/'+guideline.id+'/publish',200,undefined,professional.token);
+  assert.ok((await request('GET','/api/v1/clinical-guidelines?childId='+child.id,200,undefined,caregiver.token)).some(row=>row.id===guideline.id));
   await request('GET','/api/v1/patients',200,undefined,professional.token);
   const routine=await request('POST','/api/v1/routines',201,{childId:String(child.id),title:'Rutina de verificación',scheduledDate:'2026-11-28',activities:[{title:'Preparar mochila',position:1,durationMinutes:10}]},family.token);
   const timer='/api/v1/routines/'+routine.id+'/activities/'+routine.activities[0].id+'/timer';
@@ -91,6 +101,7 @@ try {
   await writeFile('target/local-browser-accounts.json',JSON.stringify({base,password,family,professional,child,episode}));
   await request('DELETE',root+'/professionals/'+professional.id,204,undefined,family.token);
   await request('GET',root+'/episodes',403,undefined,professional.token);
+  await request('GET','/api/v1/practical-guides?childId='+child.id,403,undefined,professional.token);
   await request('POST','/api/v1/users',400,{email:'invalid',password:'short',role:'ADMIN'},undefined);
   await request('DELETE','/api/v1/tokens/current',204,undefined,caregiver.token);
   await request('GET','/api/v1/users/me',401,undefined,caregiver.token);
