@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.security.Principal;
 
-@io.swagger.v3.oas.annotations.Hidden
 @RestController
 @RequestMapping("/api/v1/local-demo")
 @Profile("local | evaluation")

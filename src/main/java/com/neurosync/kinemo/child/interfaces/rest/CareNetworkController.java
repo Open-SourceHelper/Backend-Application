@@ -16,7 +16,6 @@ import org.springframework.web.server.ResponseStatusException;
 import java.security.Principal;
 import java.util.Set;
 
-@io.swagger.v3.oas.annotations.tags.Tag(name="Care Networks", description="BC02: child care network invitations, members and permissions")
 @RestController
 @RequestMapping("/api/v1/children/{id}/care-network")
 public class CareNetworkController {

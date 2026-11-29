@@ -5,7 +5,6 @@ import com.neurosync.kinemo.clinicalguidanceroutine.domain.model.PracticalGuide;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
-@io.swagger.v3.oas.annotations.tags.Tag(name="Practical Guides", description="BC04: practical guide catalog")
 @RestController @RequestMapping("/api/v1/practical-guides")
 public class PracticalGuidesController {
     private final GuidelineQueryHandler queries;

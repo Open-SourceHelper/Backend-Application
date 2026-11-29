@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.time.Instant;
 import java.util.*;
-@io.swagger.v3.oas.annotations.tags.Tag(name="Clinical Guidelines", description="BC04: clinical guidelines and their publication lifecycle")
 @RestController @RequestMapping("/api/v1/clinical-guidelines")
 public class ClinicalGuidelinesController {
     private final GuidelineCommandHandler commands;private final GuidelineQueryHandler queries;

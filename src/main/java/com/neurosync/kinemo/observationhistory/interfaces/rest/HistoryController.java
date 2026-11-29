@@ -16,13 +16,13 @@ import java.util.Locale;
 import java.util.UUID;
 
 @RestController
-@io.swagger.v3.oas.annotations.tags.Tag(name="Episodes", description="BC05: child episodes, professional reviews, evidence and reports")
+@io.swagger.v3.oas.annotations.tags.Tag(name="Historial de episodios")
 @RequestMapping("/api/v1/children/{childId}/episodes")
-public class ChildEpisodesController {
+public class HistoryController {
     private final HistoryService history;
     private final com.neurosync.kinemo.observationhistory.application.FilteredHistoryService filtered;
 
-    public ChildEpisodesController(HistoryService history, com.neurosync.kinemo.observationhistory.application.FilteredHistoryService filtered) {
+    public HistoryController(HistoryService history, com.neurosync.kinemo.observationhistory.application.FilteredHistoryService filtered) {
         this.filtered=filtered;
         this.history = history;
     }

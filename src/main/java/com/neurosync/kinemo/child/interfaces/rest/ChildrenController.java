@@ -16,7 +16,6 @@ import java.security.Principal;
 import java.time.LocalDate;
 import java.util.List;
 
-@io.swagger.v3.oas.annotations.tags.Tag(name="Children", description="BC02: child profiles and clinical profiles")
 @RestController
 @RequestMapping("/api/v1/children")
 public class ChildrenController {
