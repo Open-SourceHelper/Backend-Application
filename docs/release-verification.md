@@ -1,55 +1,55 @@
-# Evidencia técnica de la entrega — 28 de noviembre de 2026
+# Verificación de funciones y entrega — 29 de noviembre de 2026
 
-## Versiones comprobadas
+## Versión comprobada
 
-- Backend: [620dc9b](https://github.com/Open-SourceHelper/Backend-Application/commit/620dc9b822ea90444d316c543841a0a39dbc14fa).
-- Frontend: [9fd595d](https://github.com/Open-SourceHelper/Frontend-Application/commit/9fd595d8aa59f72a22594edd5448c1fdc867212f).
-- Los commits posteriores de evidencias incorporan únicamente documentación y el reproductor HTTP; no modifican las clases de aplicación evaluadas. La correspondencia con los despliegues se registra en [el informe](https://github.com/Open-SourceHelper/Report/blob/main/evidence/current-release.md).
+- Backend: [a4833db](https://github.com/Open-SourceHelper/Backend-Application/commit/a4833db60ea6224b90abd2178db27cc2dd0a4d2b).
+- Frontend: [9fdc2fa](https://github.com/Open-SourceHelper/Frontend-Application/commit/9fdc2fa3aa99427b84eb4ddaa62341a3a8c822fc).
+- Los commits posteriores de evidencia solo actualizan documentos. La correspondencia con Render se registra en [el informe](https://github.com/Open-SourceHelper/Report/blob/main/evidence/current-release.md).
 
-## Resultados ejecutados
+## Funciones completadas
 
-`mvn -B clean verify`: **37 pruebas, 0 fallos, 0 errores, 0 omitidas; BUILD SUCCESS**, JAR generado. Ejecución con JDK 27 y compilación objetivo Java 21; Docker utiliza Java 21. Incluye IAM, autorización, red de cuidado, rutinas, alertas, pulsera simulada e historial. Las comprobaciones OpenAPI verifican título Kinemo API, licencia MIT, servidor relativo y documentación sin requisito de sesión para registro, inicio de sesión y salud.
+Se completaron US21 (edición de nombres, apellidos y teléfono de la cuenta), US33 (evidencia visual privada por episodio), US36 (PDF del historial para el psicólogo asignado), US31 (modo visual o sonido suave del temporizador) y US35/US45 (filtros REST y de interfaz por fechas, tipo, intensidad y revisión).
 
-`npm test -- --watch=false --browsers=ChromeHeadless`: **48 pruebas correctas**. `npm run build`: compilación de producción correcta. Persisten dos avisos CSS (4.32 kB en BC03 y 7.54 kB en BC05); no son errores y ambos están bajo el límite de 8 kB. No se afirma que no existan avisos.
+- Mi perfil → guardar nombres, apellidos y teléfono. La API obtiene la identidad de la sesión; el cuerpo no puede cambiar correo, rol ni otra cuenta.
+- Historial → Buscar en el historial → fechas inclusivas, tipo, intensidad y revisión. El servidor autoriza el perfil y filtra antes de paginar. Una consulta sin coincidencias devuelve una colección vacía; filtros incompatibles o fechas invertidas devuelven 400.
+- Historial → Ver detalles → Evidencia visual. Familia y cuidador autorizado pueden adjuntar cinco imágenes PNG/JPEG por episodio, de hasta 2 MB y 12 megapíxeles. El servidor decodifica y recodifica a PNG, descarta metadatos y guarda los bytes en la base configurada, no en el disco efímero de Render. La familia puede retirar imágenes y el cuidador solo las propias. El psicólogo puede consultarlas.
+- Historial del psicólogo → Descargar PDF con estos filtros. Solo el profesional asignado puede exportar. El PDF usa los mismos filtros REST; admite hasta 1000 episodios, muestra fechas UTC y no incluye las imágenes. Un rango mayor devuelve 422 y requiere reducir el periodo. No implica diagnóstico automático.
+- Rutinas → configuración de transición → aviso visual o sonido suave. El sonido requiere activación del usuario y mantener abierta la página. Se avisa una vez por transición observada; si el navegador impide audio, permanece el aviso visual. No es una notificación del sistema con la página cerrada.
 
-El [resumen estructurado](evidence/test-results.json) relaciona los comandos, suites y resultados con los commits. No contiene variables de entorno, credenciales ni salidas privadas de las herramientas.
+## Pruebas ejecutadas
 
-## Respuestas HTTP reales
+- `mvn -B verify`: **40 pruebas, cero fallos, errores u omitidas; BUILD SUCCESS**. Java objetivo 21; ejecución local JDK 27, Docker JRE 21.
+- `npm test -- --watch=false --browsers=ChromeHeadless`: **57 pruebas correctas**.
+- `npm run build`: compilación de producción correcta. Continúan avisos de CSS BC03 (4.32 kB) y BC05 (7.54 kB), bajo el límite bloqueante de 8 kB.
+- [Resumen estructurado por suite](evidence/test-results.json).
+- **48 solicitudes HTTP reales** sobre el JAR, con H2 aislada en memoria: [registro saneado](evidence/local-http.json) y [reproductor](../scripts/verify-http.mjs). Solo localhost:18080; no escribe cuentas de prueba en PostgreSQL.
+- Revisión de interfaz local: ingreso, edición y confirmación del perfil, búsqueda por tipo y detalle del episodio con área de evidencia. Revisión visual del PDF generado y pruebas de aislamiento ante respuestas tardías al cambiar de paciente.
 
-Se realizaron **33 solicitudes** en una API local ejecutada desde el JAR comprobado, con H2 aislada en memoria. El [registro completo saneado](evidence/local-http.json) incluye método, ruta, estado esperado y recibido, duración y cuerpo. Las contraseñas y tokens están ocultos.
+Las pruebas de autorización comprueban acceso denegado a otra cuenta, lectura privada de archivos, restricciones de carga, eliminación por autor/familia, PDF solo para el psicólogo asignado y pérdida de acceso tras retirar al profesional. La persistencia se comprueba entre solicitudes en H2; no se presenta como prueba de reinicio ni de escritura nueva en PostgreSQL.
 
-- GET /health → 200 y `{"status":"ok"}`.
-- GET /v3/api-docs → 200; Swagger declara los cinco contextos y JWT.
-- GET /api/v1/children sin sesión → 401.
-- POST /api/v1/users → 201 para tres cuentas distintas; correo duplicado → 409; datos inválidos → 400.
-- POST /api/v1/tokens → 200; contraseña incorrecta → 401.
-- POST /api/v1/children → 201; cuidador sin vínculo → 403.
-- Invitación → 201; aceptación y autorización profesional → 204.
-- POST /api/v1/routines → 201; completar actividad → 200.
-- Evento de pulsera simulada → 201; alerta abierta duplicada → 409; atención y cierre → 200.
-- Episodio vinculado a alerta cerrada → 201; comentario, revisión y lectura posterior → 200, conservando la revisión.
-- Retirar profesional → 204; consulta posterior de ese profesional → 403.
-- Cerrar sesión → 204; usar después el mismo token → 401.
+## Contrato y resultados HTTP
+
+- `PUT /api/v1/users/me` → 200; entrada inválida → 400; sin sesión → 401.
+- `GET /api/v1/children/{childId}/episodes?from=...&to=...&type=crisis&severity=mild&reviewed=false` → 200; filtro inválido → 400; sin vínculo → 403.
+- `POST .../episodes/{episodeId}/evidence` multipart → 201; imagen inválida → 400; sexta imagen → 409; tamaño excesivo → 413.
+- `GET .../evidence` y `GET .../evidence/{id}/file` → 200; sin autorización → 403; inexistente → 404.
+- `DELETE .../evidence/{id}` → 204; rol/autor no autorizado → 403.
+- `GET .../episodes/export` → 200 `application/pdf`; sin asignación de psicólogo → 403; más de 1000 registros → 422.
+
+Las comprobaciones también cubren registro 201, duplicado 409, credenciales incorrectas 401, perfil infantil 201, invitación 201/aceptación 204, rutina 201, temporizador 200, alerta simulada 201/duplicado 409, cierre 200, episodio 201, comentario/revisión 200 y revocación del token 204/401.
 
 ## Reproducción local
 
-No apuntar este escenario de escritura a PostgreSQL de Render. El reproductor fija 127.0.0.1:18080 para impedir ese uso accidental.
-
 ```sh
-mvn -B clean verify
+mvn -B verify
 java -jar target/kinemo-backend-0.0.1-SNAPSHOT.jar --spring.profiles.active=local --server.port=18080 "--spring.datasource.url=jdbc:h2:mem:release_http;DB_CLOSE_DELAY=-1" --spring.jpa.hibernate.ddl-auto=create-drop
-# En otra terminal:
 node scripts/verify-http.mjs
 ```
 
-Al detener ese servidor se descartan la base y las cuentas ficticias de esta prueba. La prueba comprueba persistencia entre solicitudes; no representa una prueba nueva de reinicio ni una escritura en PostgreSQL. Las consultas públicas del despliegue están separadas en el informe.
+El reproductor utiliza cuentas ficticias desechables y guarda solo en `target` un archivo de acceso al navegador para la prueba local. No publicar ese archivo. Detener el servidor descarta la base en memoria; no apuntar el escenario a Render.
 
-## Swagger público
+## Swagger público y límites
 
-[Abrir Swagger](https://backend-application-csvx.onrender.com/swagger-ui/index.html), [OpenAPI](https://backend-application-csvx.onrender.com/v3/api-docs), [salud](https://backend-application-csvx.onrender.com/health).
+[Swagger](https://backend-application-csvx.onrender.com/swagger-ui/index.html), [OpenAPI](https://backend-application-csvx.onrender.com/v3/api-docs), [salud](https://backend-application-csvx.onrender.com/health). La documentación es pública; los datos requieren registro, JWT y autorización sobre el niño. Try it out usa el servidor relativo `/`.
 
-Para leer documentación no se necesita cuenta. Para ejecutar operaciones: registrar una cuenta propia, iniciar sesión, copiar el token en Authorize → bearerAuth y trabajar solo con perfiles propios o autorizados. No publicar el token ni compartir contraseñas. El servidor relativo `/` hace que Try it out utilice la misma API que sirve Swagger.
-
-## Alcance y límites
-
-Cinco contextos reales BC01–BC05. Pulsera simulada y avisos internos, no sensores físicos ni proveedor SMS/correo/push. Recuperación de contraseña, edición del perfil personal, evidencia de episodios y exportación PDF siguen pendientes. Los diagramas representan también diseño objetivo y no son evidencia de ejecución de esas funciones. Las pruebas técnicas no sustituyen entrevistas, retrospectiva, estimaciones o videos del equipo.
+Por decisión del equipo, quedan aplazadas US20 (recuperación de contraseña por correo) y US49 (proveedor externo de notificaciones de crisis). No hay sensores físicos ni módulo de citas. Las pruebas técnicas no sustituyen actas, estimaciones, entrevistas, evaluación heurística, retrospectiva o videos reales del equipo.

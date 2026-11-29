@@ -1,18 +1,12 @@
 {
-  "verifiedOn": "2026-11-28",
+  "verifiedOn": "2026-11-29",
   "timezone": "America/Lima",
   "backend": {
-    "sourceCommit": "620dc9b822ea90444d316c543841a0a39dbc14fa",
-    "command": "mvn -B clean verify",
+    "sourceCommit": "a4833db60ea6224b90abd2178db27cc2dd0a4d2b",
+    "command": "mvn -B verify",
     "jdkExecution": 27,
     "javaTarget": 21,
     "result": "BUILD SUCCESS",
-    "totals": {
-      "tests": 37,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
-    },
     "suites": [
       {
         "name": "com.neurosync.kinemo.child.ChildApiTest",
@@ -20,7 +14,7 @@
         "failures": "0",
         "errors": "0",
         "skipped": "0",
-        "time": "21.888"
+        "time": "30.372"
       },
       {
         "name": "com.neurosync.kinemo.clinicalguidanceroutine.domain.model.ClinicalGuidelineDomainTest",
@@ -28,7 +22,7 @@
         "failures": "0",
         "errors": "0",
         "skipped": "0",
-        "time": "0.011"
+        "time": "0.021"
       },
       {
         "name": "com.neurosync.kinemo.clinicalguidanceroutine.domain.model.RoutineDomainTest",
@@ -36,7 +30,7 @@
         "failures": "0",
         "errors": "0",
         "skipped": "0",
-        "time": "0.013"
+        "time": "0.042"
       },
       {
         "name": "com.neurosync.kinemo.clinicalguidanceroutine.interfaces.rest.Bc04IntegrationTest",
@@ -44,7 +38,7 @@
         "failures": "0",
         "errors": "0",
         "skipped": "0",
-        "time": "5.869"
+        "time": "7.433"
       },
       {
         "name": "com.neurosync.kinemo.crisisalert.domain.model.CrisisAlertTest",
@@ -52,7 +46,7 @@
         "failures": "0",
         "errors": "0",
         "skipped": "0",
-        "time": "0.009"
+        "time": "0.017"
       },
       {
         "name": "com.neurosync.kinemo.crisisalert.interfaces.rest.CrisisAlertIntegrationTest",
@@ -60,7 +54,7 @@
         "failures": "0",
         "errors": "0",
         "skipped": "0",
-        "time": "0.792"
+        "time": "1.127"
       },
       {
         "name": "com.neurosync.kinemo.crisisalert.interfaces.rest.ProfessionalBraceletIntegrationTest",
@@ -68,7 +62,7 @@
         "failures": "0",
         "errors": "0",
         "skipped": "0",
-        "time": "3.243"
+        "time": "4.477"
       },
       {
         "name": "com.neurosync.kinemo.crisisalert.interfaces.rest.SimulatedBraceletIntegrationTest",
@@ -76,15 +70,15 @@
         "failures": "0",
         "errors": "0",
         "skipped": "0",
-        "time": "1.09"
+        "time": "1.37"
       },
       {
         "name": "com.neurosync.kinemo.iam.IamIntegrationTest",
-        "tests": "5",
+        "tests": "6",
         "failures": "0",
         "errors": "0",
         "skipped": "0",
-        "time": "12.457"
+        "time": "14.574"
       },
       {
         "name": "com.neurosync.kinemo.infrastructure.config.CareContextsIntegrationTest",
@@ -92,7 +86,7 @@
         "failures": "0",
         "errors": "0",
         "skipped": "0",
-        "time": "8.167"
+        "time": "5.172"
       },
       {
         "name": "com.neurosync.kinemo.infrastructure.demo.PublicDemoApiTest",
@@ -100,7 +94,7 @@
         "failures": "0",
         "errors": "0",
         "skipped": "0",
-        "time": "3.512"
+        "time": "2.385"
       },
       {
         "name": "com.neurosync.kinemo.observationhistory.HistoryApiTest",
@@ -108,30 +102,33 @@
         "failures": "0",
         "errors": "0",
         "skipped": "0",
-        "time": "5.567"
+        "time": "4.001"
+      },
+      {
+        "name": "com.neurosync.kinemo.observationhistory.HistoryCompletionTest",
+        "tests": "2",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "3.618"
       }
-    ]
+    ],
+    "totals": {
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
   },
   "frontend": {
-    "sourceCommit": "9fd595d8aa59f72a22594edd5448c1fdc867212f",
-    "commands": [
-      "npm ci --prefer-offline",
-      "npm test -- --watch=false --browsers=ChromeHeadless",
-      "npm run build"
-    ],
-    "browser": "Chrome Headless 158",
-    "tests": 48,
-    "failures": 0,
-    "build": "SUCCESS",
+    "sourceCommit": "9fdc2fa3aa99427b84eb4ddaa62341a3a8c822fc",
+    "command": "npm test -- --watch=false --browsers=ChromeHeadless",
+    "tests": 57,
+    "result": "TOTAL: 57 SUCCESS",
+    "productionBuild": "npm run build: passed",
     "warnings": [
-      "BC03 component CSS 4.32 kB exceeds 4 kB warning",
-      "BC05 component CSS 7.54 kB exceeds 4 kB warning; both below 8 kB failure limit"
+      "BC03 CSS 4.32 kB",
+      "BC05 CSS 7.54 kB"
     ]
-  },
-  "http": {
-    "environment": "local isolated H2 in memory",
-    "requests": 33,
-    "result": "PASS",
-    "transcript": "local-http.json"
   }
 }
