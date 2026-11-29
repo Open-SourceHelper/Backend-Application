@@ -41,6 +41,29 @@ class IamIntegrationTest {
             .andExpect(status().isCreated()).andExpect(jsonPath("$.parentId").value(Long.valueOf(owner.id()))).andReturn().getResponse();
         return json.readTree(result.getContentAsString()).path("id").asText();
     }
+    @Test void openApiGroupsResourcesAndHidesTheLegacyHistoryRoute() throws Exception {
+        var response = mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        var paths = json.readTree(response).path("paths");
+        assertTrue(paths.has("/api/v1/crisis-alerts/bracelet-events"));
+        assertFalse(paths.has("/api/v1/crisis-alerts/bracelet-history"));
+        assertFalse(paths.has("/api/v1/local-demo/session"));
+        assertEquals("Users", paths.path("/api/v1/users").path("post").path("tags").get(0).asText());
+        assertEquals("Tokens", paths.path("/api/v1/tokens").path("post").path("tags").get(0).asText());
+        assertEquals("Episodes", paths.path("/api/v1/children/{childId}/episodes").path("get").path("tags").get(0).asText());
+        assertEquals("Episodes", paths.path("/api/v1/children/{childId}/episodes/export").path("get").path("tags").get(0).asText());
+        var operations = java.util.Set.of("get", "post", "put", "patch", "delete");
+        paths.fields().forEachRemaining(entry -> {
+            assertFalse(entry.getKey().contains("history"), entry.getKey());
+            entry.getValue().fields().forEachRemaining(operation -> {
+                if (operations.contains(operation.getKey())) {
+                    operation.getValue().path("tags").forEach(tag ->
+                            assertFalse(tag.asText().endsWith("-controller"), tag.asText()));
+                }
+            });
+        });
+    }
+
     @Test void registrationHashesPasswordsNormalizesEmailAndRejectsDuplicatesAndInvalidRoles() throws Exception {
         var account = account("PARENT");
         var stored = users.findByEmail(account.email()).orElseThrow();

@@ -19,6 +19,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+@io.swagger.v3.oas.annotations.tags.Tag(name="Crisis Alerts", description="BC03: crisis alerts, bracelet events and professional notifications")
 @RestController
 @RequestMapping("/api/v1/crisis-alerts")
 public class CrisisAlertController {

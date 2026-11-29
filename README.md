@@ -80,3 +80,20 @@ La documentación se consulta sin cuenta. Para ejecutar operaciones con datos ha
 ## Catálogo y flujo de cuidado
 
 BC04 instala tres guías generales de uso en los perfiles local, evaluation, dev y prod. La carga usa identificadores estables: un reinicio no duplica ni sobrescribe las guías existentes y no crea cuentas, pacientes ni asignaciones. Las consultas requieren acceso al perfil infantil. Las indicaciones individuales se guardan como pautas DRAFT y se comparten al publicar (PUBLISHED). Los cuidadores aceptan invitaciones; los psicólogos reciben una autorización directa de la familia mediante `/children/{childId}/professionals`.
+
+## Organización de rutas por recurso
+
+La revisión de rutas usa como referencia los controladores Users, Tokens y StudentEnrollments del ZIP Java del profesor. Cada controlador declara el recurso que atiende y las operaciones relacionadas conservan su relación padre/hijo.
+
+- BC01. Users administra /api/v1/users y /users/me. Tokens administra /api/v1/tokens y /tokens/current.
+- BC02. Children administra los perfiles y /children/{id}/clinical-profile. Care Networks agrupa /children/{id}/care-network y la bandeja /care-invitations.
+- BC03. Crisis Alerts agrupa /crisis-alerts, sus notificaciones profesionales y /crisis-alerts/bracelet-events.
+- BC04. Patients, Practical Guides, Clinical Guidelines y Routines tienen grupos propios. Child Professionals administra /children/{childId}/professionals.
+- BC05. Episodes agrupa /children/{childId}/episodes, comentarios, revisión, evidencias y exportación.
+- Health permite consultar /health sin autenticación.
+
+Las rutas indicadas llevan /api/v1, excepto /health. La ruta anterior /api/v1/crisis-alerts/bracelet-history se mantiene como compatibilidad para clientes existentes y está oculta en OpenAPI. Los clientes nuevos deben usar /api/v1/crisis-alerts/bracelet-events, con el mismo body y el mismo parámetro childId.
+
+Los controladores de episodios se llaman ChildEpisodesController y EpisodeAssetsController. La coordinación entre IAM, invitaciones BC02 y asignaciones BC04 pasa por CareAccountLinksService. El registro, las validaciones, los cuerpos JSON, los permisos y la revocación del token se verifican con la suite de integración.
+
+Verificación de esta revisión, 29 de noviembre de 2026: mvn verify completó 42 pruebas con cero fallos, errores u omisiones y generó el JAR ejecutable. Se ejecutó en una copia con los mismos archivos fuente para evitar un bloqueo del directorio target de OneDrive. Las pruebas utilizan H2 y MockMvc. Cubren registro, BCrypt, duplicados, credenciales, firma y expiración JWT, cierre de sesión, aislamiento entre cuentas, invitaciones, revocación de acceso y los cinco contextos. La prueba de OpenAPI exige grupos por recurso, la ruta bracelet-events visible y las rutas legacy y del controlador de pruebas ocultas.

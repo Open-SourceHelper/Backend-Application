@@ -13,6 +13,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.net.URI;
 import java.time.*;
 import java.util.*;
+@io.swagger.v3.oas.annotations.tags.Tag(name="Routines", description="BC04: routines, activities, timers and visual supports")
 @RestController @RequestMapping("/api/v1/routines")
 public class RoutinesController {
     private final RoutineCommandHandler commands;private final RoutineQueryHandler queries;
