@@ -13,7 +13,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.server.ResponseStatusException;
 
 @Order(Ordered.HIGHEST_PRECEDENCE)
-@RestControllerAdvice(assignableTypes = {HistoryController.class, HistoryAssetsController.class})
+@RestControllerAdvice(assignableTypes = {ChildEpisodesController.class, EpisodeAssetsController.class})
 public class HistoryExceptionHandler {
     @ExceptionHandler(ResponseStatusException.class)
     ProblemDetail status(ResponseStatusException error) {
