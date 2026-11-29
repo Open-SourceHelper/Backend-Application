@@ -109,6 +109,42 @@ class HistoryApiTest {
     }
 
     @Test
+    void preservesGuidedAnswersAndReviewWhenReloadingTheEpisode() throws Exception {
+        String child = UUID.randomUUID().toString();
+        String path = episodes(child);
+        when(access.roleFor("family", child)).thenReturn(Optional.of(HistoryAccess.Role.FAMILY));
+        when(access.roleFor("psychologist", child)).thenReturn(Optional.of(HistoryAccess.Role.PSYCHOLOGIST));
+        var body = """
+                {"description":"Llanto","occurredAt":"%s","crisisSeverity":"moderate",
+                 "durationMinutes":5,"trigger":"Cambio de actividad","helped":"Espacio tranquilo"}
+                """.formatted(Instant.now().minusSeconds(30));
+        var response = mvc.perform(post(path).principal(() -> "family")
+                .contentType("application/json").content(body))
+                .andExpect(status().isCreated()).andReturn().getResponse();
+        String id = json.readTree(response.getContentAsString()).path("id").asText();
+        String item = path + "/" + id;
+        mvc.perform(get(item).principal(() -> "psychologist"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.description").value("Llanto"))
+                .andExpect(jsonPath("$.trigger").value("Cambio de actividad"))
+                .andExpect(jsonPath("$.helped").value("Espacio tranquilo"))
+                .andExpect(jsonPath("$.durationMinutes").value(5));
+        mvc.perform(put(item + "/review").principal(() -> "psychologist"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.reviewedBy").value("psychologist"));
+        var reviewed = mvc.perform(get(item).principal(() -> "psychologist"))
+                .andExpect(status().isOk()).andReturn().getResponse();
+        String reviewedAt = json.readTree(reviewed.getContentAsString()).path("reviewedAt").asText();
+        mvc.perform(put(item + "/review").principal(() -> "psychologist"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.reviewedAt").value(reviewedAt));
+        mvc.perform(get(item).principal(() -> "family"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.reviewedBy").value("psychologist"))
+                .andExpect(jsonPath("$.helped").value("Espacio tranquilo"));
+        mvc.perform(post(path).principal(() -> "family").contentType("application/json")
+                .content(body.replace("Espacio tranquilo", "x".repeat(256))))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void publishesHistoryInOpenApi() throws Exception {
         mvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
