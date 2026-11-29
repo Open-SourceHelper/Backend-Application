@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
+@io.swagger.v3.oas.annotations.tags.Tag(name = "Health", description = "Application and database availability")
 @RestController
 class EvaluationHealth {
     private final JdbcTemplate jdbc;
