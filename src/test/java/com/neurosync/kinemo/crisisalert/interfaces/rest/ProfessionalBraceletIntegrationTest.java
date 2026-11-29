@@ -43,12 +43,12 @@ class ProfessionalBraceletIntegrationTest {
         for (String type : new String[]{"MONITORING_STARTED", "SIMULATION_STOPPED", "DISCONNECTED", "SIGNAL_MISSED", "RECONNECTED"}) {
             String id = UUID.randomUUID().toString();
             String json = "{\"childId\":\"" + child() + "\",\"eventId\":\"" + id + "\",\"type\":\"" + type + "\"}";
-            for (int repeat = 0; repeat < 2; repeat++) mvc.perform(post(ROOT + (repeat == 0 ? "/bracelet-events" : "/bracelet-history"))
+            for (int repeat = 0; repeat < 2; repeat++) mvc.perform(post(ROOT + "/bracelet-history")
                     .with(httpBasic("7001", "demo123")).contentType(MediaType.APPLICATION_JSON).content(json))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.actorId").value("7001"))
                     .andExpect(jsonPath("$.occurredAt").isNotEmpty());
         }
-        mvc.perform(get(ROOT + "/bracelet-events").param("childId", child()).with(httpBasic("7003", "demo123")))
+        mvc.perform(get(ROOT + "/bracelet-history").param("childId", child()).with(httpBasic("7003", "demo123")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(5));
     }
     @Test void protectsHistoryFromAnonymousUnassignedAndProfessionalWrites() throws Exception {

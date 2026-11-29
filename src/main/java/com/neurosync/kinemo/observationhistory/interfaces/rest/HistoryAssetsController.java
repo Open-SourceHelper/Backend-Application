@@ -8,11 +8,11 @@ import java.security.Principal;
 import java.time.Instant;
 import java.util.*;
 import java.io.IOException;
-@io.swagger.v3.oas.annotations.tags.Tag(name="Episodes", description="BC05: child episodes, professional reviews, evidence and reports")
+@io.swagger.v3.oas.annotations.tags.Tag(name="Historial de episodios",description="BC05: historial autorizado, evidencia visual y reportes del psicólogo asignado")
 @RestController @RequestMapping("/api/v1/children/{childId}/episodes")
-public class EpisodeAssetsController {
+public class HistoryAssetsController {
     private final EpisodeEvidenceService evidence;private final FilteredHistoryService history;private final HistoryPdfRenderer pdf;
-    public EpisodeAssetsController(EpisodeEvidenceService evidence,FilteredHistoryService history,HistoryPdfRenderer pdf){this.evidence=evidence;this.history=history;this.pdf=pdf;}
+    public HistoryAssetsController(EpisodeEvidenceService evidence,FilteredHistoryService history,HistoryPdfRenderer pdf){this.evidence=evidence;this.history=history;this.pdf=pdf;}
     private String actor(Principal principal){return principal==null?null:principal.getName();}
     @GetMapping("/{episodeId}/evidence")
     public List<EpisodeEvidenceService.Metadata> list(Principal p,@PathVariable String childId,@PathVariable UUID episodeId){return evidence.list(actor(p),childId,episodeId);}

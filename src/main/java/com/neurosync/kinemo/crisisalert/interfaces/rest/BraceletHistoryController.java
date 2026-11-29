@@ -11,11 +11,10 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/crisis-alerts/bracelet-events")
-@io.swagger.v3.oas.annotations.tags.Tag(name = "Crisis Alerts", description = "BC03: crisis alerts, bracelet events and professional notifications")
-public class BraceletEventsController {
+@RequestMapping("/api/v1/crisis-alerts/bracelet-history")
+public class BraceletHistoryController {
     private final BraceletHistoryService service;
-    public BraceletEventsController(BraceletHistoryService service) { this.service = service; }
+    public BraceletHistoryController(BraceletHistoryService service) { this.service = service; }
     public record EventRequest(@NotNull UUID eventId, @NotBlank @Size(max = 80) String childId,
                                @NotNull BraceletEventType type) {}
     @PostMapping
