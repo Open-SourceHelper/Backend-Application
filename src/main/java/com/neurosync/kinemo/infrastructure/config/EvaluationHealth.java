@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 @RestController
-@Profile("evaluation")
 class EvaluationHealth {
     private final JdbcTemplate jdbc;
 

@@ -25,6 +25,10 @@ import java.util.UUID;
 @Configuration
 class CareContextConfiguration {
     @Bean
+    com.neurosync.kinemo.child.application.ProfessionalChildren professionalChildren(SpringDataProfessionalAssignmentRepository assignments) {
+        return actor -> assignments.findByProfessionalIdAndActiveTrue(actor).stream().map(item -> item.getChildId()).toList();
+    }
+    @Bean
     com.neurosync.kinemo.crisisalert.application.port.ProfessionalAlertAccess professionalAlertAccess(
             SpringDataProfessionalAssignmentRepository assignments) {
         return actor -> assignments.findByProfessionalIdAndActiveTrue(actor).stream()

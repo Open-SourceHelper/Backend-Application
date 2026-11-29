@@ -33,6 +33,7 @@ public class ChildrenController {
     }
 
     @PostMapping
+    // Identity and ownership are taken from the authenticated account.
     @ResponseStatus(HttpStatus.CREATED)
     public ChildResource create(
             Principal principal,
@@ -47,6 +48,11 @@ public class ChildrenController {
         return ChildResourceAssembler.toResource(
                 profiles.create(parentId, input.firstName(), input.lastName(), input.birthDate())
         );
+    }
+
+    @GetMapping("/accessible")
+    public List<ChildResource> accessible(Principal principal) {
+        return profiles.accessible(actor(principal)).stream().map(ChildResourceAssembler::toResource).toList();
     }
 
     @GetMapping("/{id}")

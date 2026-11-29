@@ -20,6 +20,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 
 @Configuration
+@Profile("legacy-demo")
 public class SecurityConfiguration {
     /** Demonstration-only HTTP Basic; never activate in public deployments. */
     @Bean
@@ -78,3 +79,4 @@ public class SecurityConfiguration {
         return source;
     }
 }
+

@@ -18,7 +18,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("local") @Transactional
+@SpringBootTest @AutoConfigureMockMvc @ActiveProfiles({"local", "legacy-demo"}) @Transactional
 class ProfessionalBraceletIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;

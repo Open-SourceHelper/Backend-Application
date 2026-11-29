@@ -8,3 +8,5 @@ target/
 
 # BC04 private visual uploads in local profile
 .local-bc04-uploads/
+/data/
+/target-*/

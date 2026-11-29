@@ -45,6 +45,13 @@ public class ChildRepositoryImpl implements ChildRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<Child> findByCaregiverId(Long accountId) {
+        return childPersistenceRepository.findByCaregiverId(accountId).stream()
+                .map(ChildPersistenceAssembler::toDomainFromPersistence).toList();
+    }
+
+    @Override
     public Child save(Child child) {
         var saved = childPersistenceRepository.saveAndFlush(ChildPersistenceAssembler.toPersistenceFromDomain(child));
         entityManager.refresh(saved);

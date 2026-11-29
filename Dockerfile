@@ -7,7 +7,7 @@ RUN mvn -B -DskipTests package
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /app/target/kinemo-backend-0.0.1-SNAPSHOT.jar /app/kinemo.jar
-ENV SPRING_PROFILES_ACTIVE=public-demo
+ENV SPRING_PROFILES_ACTIVE=evaluation
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=65 -XX:+UseSerialGC"
 EXPOSE 10000
 USER 10001

@@ -4,7 +4,7 @@ import com.neurosync.kinemo.clinicalguidanceroutine.infrastructure.persistence.*
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.*;
 import java.util.UUID;
-@Configuration @Profile("local")
+@Configuration @Profile("legacy-demo")
 public class LocalBc04DemoData {
     @Bean ApplicationRunner seedBc04(SpringDataParentChildRepository parents,
             SpringDataProfessionalAssignmentRepository professionals,

@@ -16,7 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("local")
+@ActiveProfiles({"local", "legacy-demo"})
 @Transactional
 class SimulatedBraceletIntegrationTest {
     @Autowired MockMvc mvc;
