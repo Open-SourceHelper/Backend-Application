@@ -2,8 +2,8 @@
 
 ## Versión comprobada
 
-- Backend: [a4833db](https://github.com/Open-SourceHelper/Backend-Application/commit/a4833db60ea6224b90abd2178db27cc2dd0a4d2b).
-- Frontend: [9fdc2fa](https://github.com/Open-SourceHelper/Frontend-Application/commit/9fdc2fa3aa99427b84eb4ddaa62341a3a8c822fc).
+- Backend: [5933f4c](https://github.com/Open-SourceHelper/Backend-Application/commit/5933f4c92c9a8b282e6860afaeed47efdfd7547a).
+- Frontend: [65d39a3](https://github.com/Open-SourceHelper/Frontend-Application/commit/65d39a3127f69601e8555644d46af3ea52d56ac7).
 - Los commits posteriores de evidencia solo actualizan documentos. La correspondencia con Render se registra en [el informe](https://github.com/Open-SourceHelper/Report/blob/main/evidence/current-release.md).
 
 ## Funciones completadas
@@ -18,11 +18,11 @@ Se completaron US21 (edición de nombres, apellidos y teléfono de la cuenta), U
 
 ## Pruebas ejecutadas
 
-- `mvn -B verify`: **40 pruebas, cero fallos, errores u omitidas; BUILD SUCCESS**. Java objetivo 21; ejecución local JDK 27, Docker JRE 21.
+- `mvn -B verify`: **41 pruebas, cero fallos, errores u omitidas; BUILD SUCCESS**. Java objetivo 21; ejecución local JDK 27, Docker JRE 21.
 - `npm test -- --watch=false --browsers=ChromeHeadless`: **57 pruebas correctas**.
 - `npm run build`: compilación de producción correcta. Continúan avisos de CSS BC03 (4.32 kB) y BC05 (7.54 kB), bajo el límite bloqueante de 8 kB.
 - [Resumen estructurado por suite](evidence/test-results.json).
-- **48 solicitudes HTTP reales** sobre el JAR, con H2 aislada en memoria: [registro saneado](evidence/local-http.json) y [reproductor](../scripts/verify-http.mjs). Solo localhost:18080; no escribe cuentas de prueba en PostgreSQL.
+- **57 solicitudes HTTP reales** sobre el JAR, con H2 aislada en memoria: [registro saneado](evidence/local-http.json) y [reproductor](../scripts/verify-http.mjs). Solo localhost:18080; no escribe cuentas de prueba en PostgreSQL.
 - Revisión de interfaz local: ingreso, edición y confirmación del perfil, búsqueda por tipo y detalle del episodio con área de evidencia. Revisión visual del PDF generado y pruebas de aislamiento ante respuestas tardías al cambiar de paciente.
 
 Las pruebas de autorización comprueban acceso denegado a otra cuenta, lectura privada de archivos, restricciones de carga, eliminación por autor/familia, PDF solo para el psicólogo asignado y pérdida de acceso tras retirar al profesional. La persistencia se comprueba entre solicitudes en H2; no se presenta como prueba de reinicio ni de escritura nueva en PostgreSQL.
@@ -53,3 +53,7 @@ El reproductor utiliza cuentas ficticias desechables y guarda solo en `target` u
 [Swagger](https://backend-application-csvx.onrender.com/swagger-ui/index.html), [OpenAPI](https://backend-application-csvx.onrender.com/v3/api-docs), [salud](https://backend-application-csvx.onrender.com/health). La documentación es pública; los datos requieren registro, JWT y autorización sobre el niño. Try it out usa el servidor relativo `/`.
 
 Por decisión del equipo, quedan aplazadas US20 (recuperación de contraseña por correo) y US49 (proveedor externo de notificaciones de crisis). No hay sensores físicos ni módulo de citas. Las pruebas técnicas no sustituyen actas, estimaciones, entrevistas, evaluación heurística, retrospectiva o videos reales del equipo.
+
+## Catálogo y coherencia del flujo de cuidado
+
+BC04 incorpora tres guías generales de uso. La inicialización es idempotente y no crea cuentas ni pacientes. Se verificaron búsqueda por categoría, ausencia de coincidencias y rechazo sin vínculo. El recorrido HTTP también confirma que el cuidador no ve una pauta DRAFT y puede verla tras PUBLISHED. Las invitaciones requieren aceptación del cuidador; el profesional recibe autorización directa de la familia. Las instrucciones personales pertenecen a las pautas, no al catálogo general.
