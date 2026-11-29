@@ -13,7 +13,7 @@
   <artifactId>kinemo-backend</artifactId>
   <version>0.0.1-SNAPSHOT</version>
   <name>Kinemo Backend</name>
-  <description>Kinemo Alert - Crisis Alert bounded context</description>
+  <description>Kinemo REST API: identity, child profiles and care networks, crisis alerts, clinical guidance and routines, and episode history.</description>
   <licenses>
     <license>
       <name>MIT License</name>

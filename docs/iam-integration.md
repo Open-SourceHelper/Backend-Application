@@ -28,7 +28,7 @@ El registro permite elegir uno de los tres roles del producto y no ofrece rol de
 - Reinicio con base persistente: se conservan cuenta, niño, episodio y revisión. El token cerrado sigue revocado.
 - Inspección del JAR: no contiene LocalIntegrationDemo, LocalIntegrationSessionController ni la configuración de cuentas HTTP Basic.
 
-Las pruebas de persistencia utilizaron H2 en disco con datos ficticios aislados. La comprobación del despliegue con PostgreSQL se completa al configurar `IAM_JWT_SECRET` y actualizar Render. Las conexiones PostgreSQL existentes se conservan; las tablas IAM se agregan mediante la configuración JPA actual.
+Las pruebas de persistencia utilizaron H2 en disco con datos ficticios aislados. La versión IAM ya está desplegada con PostgreSQL. Las evidencias actuales y los commits se registran en [verificación de entrega](release-verification.md). Las conexiones PostgreSQL existentes se conservan; las tablas IAM se agregan mediante la configuración JPA actual.
 
 ## Activación en Render
 

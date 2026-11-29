@@ -22,7 +22,7 @@ No se incorporan SMS, correo, push ni un dispositivo físico. Las entregas depen
 
 ## Persistencia
 
-Se agregan las tablas bc03_bracelet_events y bc03_professional_alert_reviews. El perfil local sigue usando H2 en memoria y pierde sus datos cuando se reinicia el backend. El perfil evaluation usa PostgreSQL y su configuración JPA actual; los cambios requieren validación de esquema al desplegar.
+Se agregan las tablas bc03_bracelet_events y bc03_professional_alert_reviews. El perfil local usa H2 en disco (`data/kinemo`) y conserva los datos entre reinicios. El perfil evaluation usa PostgreSQL y su configuración JPA actual; los cambios requieren validación de esquema al desplegar.
 
 ## Verificación
 

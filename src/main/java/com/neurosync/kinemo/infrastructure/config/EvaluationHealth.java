@@ -16,6 +16,7 @@ class EvaluationHealth {
     }
 
     @GetMapping("/health")
+    @io.swagger.v3.oas.annotations.security.SecurityRequirements
     Map<String, String> health() {
         jdbc.queryForObject("SELECT 1", Integer.class);
         return Map.of("status", "ok");

@@ -12,83 +12,36 @@ import io.swagger.v3.oas.models.servers.Server;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
 import org.springframework.core.env.Environment;
-import org.springframework.core.env.Profiles;
-
 import java.util.List;
 
-/**
- * Configures the OpenAPI specification exposed by the platform.
- */
+/** Public documentation; care operations still require an authorized account. */
 @Configuration
 public class OpenApiConfiguration {
-    // Properties
-    @Value("${spring.application.name}")
-    String applicationName;
-
-    @Value("${documentation.application.description}")
-    String applicationDescription;
-
-    @Value("${documentation.application.version}")
-    String applicationVersion;
-
-    // Methods
-
-    /**
-     * Builds the OpenAPI document used by Swagger UI and client generation tools.
-     *
-     * @return configured OpenAPI descriptor
-     */
     @Bean
-    public OpenAPI learningPlatformOpenApi(Environment environment) {
-
-        // General configuration
-        var openApi = new OpenAPI();
-        openApi
-                .info(new Info()
-                        .title(this.applicationName)
-                        .description(this.applicationDescription)
-                        .version(this.applicationVersion)
-                        .contact(new Contact()
-                                .name("Neurosync Kinemo Support")
-                                .email("support@neurosync-kinemo.com")
-                                .url("https://neurosync-kinemo.com/support"))
-                        .license(new License()
-                                .name("Apache 2.0")
-                                .url("https://www.apache.org/licenses/LICENSE-2.0.html")))
-                .externalDocs(new ExternalDocumentation()
-                        .description("Neurosync Kinemo Platform wiki Documentation")
-                        .url("https://neurosync-kinemo-platform.wiki.github.io/docs"));
-
-        // Add server configurations
-        openApi.servers(List.of(
-                new Server()
-                        .url("http://localhost:8080")
-                        .description("Local Development Environment"),
-                new Server()
-                        .url("https://staging-api.neurosync-kinemo.com")
-                        .description("Staging Environment"),
-                new Server()
-                        .url("https://api.neurosync-kinemo.com")
-                        .description("Production Environment")
-        ));
-
-        boolean local = environment.matchesProfiles("legacy-demo");
-        String securitySchemeName = local ? "basicAuth" : "bearerAuth";
+    public OpenAPI kinemoOpenApi(Environment environment,
+            @Value("${documentation.application.version}") String version) {
+        boolean legacy = environment.matchesProfiles("legacy-demo");
+        String securityName = legacy ? "basicAuth" : "bearerAuth";
         var scheme = new SecurityScheme().type(SecurityScheme.Type.HTTP)
-                .scheme(local ? "basic" : "bearer");
-        if (local) {
-            openApi.servers(List.of(new Server().url("/").description("Local API")));
-            scheme.description("Local demonstration account");
-        } else {
-            scheme.bearerFormat("JWT").description("JWT Bearer token for API authentication");
-        }
-        openApi.servers(List.of(new Server().url("/").description("Kinemo API")));
-        openApi.addSecurityItem(new SecurityRequirement().addList(securitySchemeName))
-                .components(new Components().addSecuritySchemes(securitySchemeName, scheme));
-
-
-        return openApi;
+                .scheme(legacy ? "basic" : "bearer");
+        if (legacy) scheme.description("Fixture exclusiva de pruebas; no disponible en el despliegue IAM.");
+        else scheme.bearerFormat("JWT").description(
+                "Registra tu cuenta en POST /api/v1/users e inicia sesión en POST /api/v1/tokens. "
+                + "En Authorize pega solamente el token. Cada operación comprueba los permisos sobre el niño.");
+        return new OpenAPI()
+                .info(new Info().title("Kinemo API").version(version)
+                        .description("BC01 Identidad y acceso; BC02 Perfil infantil y red de cuidado; "
+                                + "BC03 Alertas de crisis; BC04 Orientaciones clínicas y rutinas; BC05 Historial de episodios. "
+                                + "Swagger y OpenAPI son públicos. Las cuentas nuevas empiezan sin pacientes. "
+                                + "Las alertas de pulsera son simuladas y las notificaciones son internas a la aplicación.")
+                        .contact(new Contact().name("Equipo NeuroSync")
+                                .url("https://github.com/Open-SourceHelper/Backend-Application"))
+                        .license(new License().name("MIT").url("https://opensource.org/licenses/MIT")))
+                .externalDocs(new ExternalDocumentation().description("Ejecución y documentación de Kinemo")
+                        .url("https://github.com/Open-SourceHelper/Backend-Application#readme"))
+                .servers(List.of(new Server().url("/").description("API del mismo entorno que Swagger")))
+                .addSecurityItem(new SecurityRequirement().addList(securityName))
+                .components(new Components().addSecuritySchemes(securityName, scheme));
     }
 }

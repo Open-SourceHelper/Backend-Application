@@ -4,7 +4,7 @@ La simulación genera un único evento educativo. No representa un dispositivo f
 
 ## Ejecución
 
-Iniciar Spring Boot con el perfil local y Angular con su proxy habitual. Entrar en /backend-local como Familia o Cuidador y abrir Alertas de cuidado.
+Iniciar Spring Boot con el perfil local y Angular con su proxy habitual. Registrar una cuenta familiar o de cuidador, iniciar sesión y abrir Alertas SOS con un perfil infantil autorizado.
 
 - Iniciar simulación: el evento se genera a los cinco segundos y se registra sin pulsar SOS.
 - Probar fallo de 1 s: un evento ocurre durante la desconexión; no se transmite ni se reenvía al reconectar. El cuidador debe revisar el historial y usar SOS manual.

@@ -67,3 +67,12 @@ Antes de desplegar, guarde IAM_JWT_SECRET con Save only. Después despliegue el 
 Las pruebas IAM comprueban registro, hashing, duplicados, roles, credenciales incorrectas, JWT alterado o expirado, revocación, aislamiento de cuentas, invitaciones y acceso entre contextos.
 
 Las pruebas antiguas activan explícitamente legacy-demo. Sus cuentas y su controlador de sesión están en src/test y no se incluyen en el JAR de la aplicación.
+
+## Documentación pública y versión entregada
+
+- [Swagger UI público](https://backend-application-csvx.onrender.com/swagger-ui/index.html)
+- [Contrato OpenAPI](https://backend-application-csvx.onrender.com/v3/api-docs)
+- [Salud de API y base de datos](https://backend-application-csvx.onrender.com/health)
+- [Evidencias, respuestas HTTP y pruebas](docs/release-verification.md)
+
+La documentación se consulta sin cuenta. Para ejecutar operaciones con datos hay que registrarse e iniciar sesión; el token se pega en **Authorize → bearerAuth**. No existen credenciales compartidas de evaluación. Los perfiles `public-demo` y `legacy-demo` son antecedentes o fixtures; no son el modo publicado. Las funciones pendientes están declaradas en la evidencia, no se consideran terminadas por aparecer en diagramas.
