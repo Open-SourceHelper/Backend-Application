@@ -15,8 +15,7 @@ spring:
     multipart:
       max-file-size: 2MB
       max-request-size: 3MB
-evaluation:
+iam:
   frontend-origin: ${EVAL_FRONTEND_ORIGIN}
-  family-password: ${EVAL_FAMILY_PASSWORD}
-  caregiver-password: ${EVAL_CAREGIVER_PASSWORD}
-  psychologist-password: ${EVAL_PSYCHOLOGIST_PASSWORD}
+  jwt:
+    secret: ${IAM_JWT_SECRET}

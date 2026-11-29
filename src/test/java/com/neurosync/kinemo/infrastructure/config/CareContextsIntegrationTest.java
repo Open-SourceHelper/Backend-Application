@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:care-contexts;DB_CLOSE_DELAY=-1")
 @AutoConfigureMockMvc
-@ActiveProfiles("local")
+@ActiveProfiles({"local", "legacy-demo"})
 class CareContextsIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;

@@ -1,59 +1,69 @@
 # Kinemo Backend
 
-API REST con Spring Boot, Java 21 y Spring Data JPA.
+Spring Boot, Java 21, Spring Security y Spring Data JPA. Incluye IAM (BC01), perfiles y red de cuidado (BC02), alertas (BC03), orientaciones y rutinas (BC04), e historial de episodios (BC05).
 
-## Ejecución local
+## Ejecutar localmente
 
-```powershell
-mvn clean verify
-mvn spring-boot:run "-Dspring-boot.run.profiles=local"
-```
+Requisitos: JDK 21 o superior y Maven.
 
-El perfil `local` usa H2 en memoria y escucha únicamente en `127.0.0.1:8080`. Swagger UI está en `http://localhost:8080/swagger-ui/index.html` y el documento OpenAPI en `http://localhost:8080/v3/api-docs`.
+    mvn spring-boot:run
 
-Para las operaciones de demostración del niño `child-001`, usa HTTP Basic. Las cuentas de familia, cuidador y profesional son `parent-demo-001`, `caregiver-alert-001` y `psychologist-guide-001`. La contraseña local es `demo123`. Las pruebas también usan cuentas sintéticas con identificadores numéricos para validar el flujo de un perfil infantil registrado en el backend.
+El perfil predeterminado es local. La API se inicia en http://localhost:8080 y Swagger está en http://localhost:8080/swagger-ui/index.html.
 
-## Rutas principales
+La base local H2 se guarda en data/kinemo y conserva cuentas y datos entre reinicios. Esa carpeta está excluida de Git. Puede establecerse IAM_JWT_SECRET para conservar también la validez de los tokens después de reiniciar. Sin esa variable, el perfil local genera una clave efímera y será necesario volver a iniciar sesión tras reiniciar.
 
-- **BC02 — Perfil infantil y red de cuidado.** `GET/POST /api/v1/children`. Bajo `/{id}` se actualiza el perfil infantil, se consulta y actualiza `/clinical-profile` y se administran `/care-network`, invitaciones y permisos.
-- **BC03 — Alertas.** `POST /api/v1/crisis-alerts`, `GET /api/v1/crisis-alerts?childId=...`, `GET /api/v1/crisis-alerts/{id}`, cambios de estado en `/{id}/attend` y `/{id}/close`, y bandeja `/notifications`. Las notificaciones son registros internos en la API.
-- **BC04 — Orientaciones y rutinas.** `/api/v1/routines`, `/api/v1/clinical-guidelines`, `/api/v1/practical-guides` y `/api/v1/patients`.
-- **BC05 — Historial.** `GET/POST /api/v1/children/{childId}/episodes`. El listado acepta `page` y `size`. El detalle está en `/{id}`. Un psicólogo asignado puede comentar en `POST /{id}/comments` y registrar la primera revisión en `PUT /{id}/review`. Para vincular una alerta al registrar una crisis, envía el identificador de una alerta cerrada del mismo niño.
+No se crean cuentas de usuario predeterminadas. Registre las cuentas desde el frontend o mediante POST /api/v1/users. Una cuenta nueva empieza sin pacientes.
 
-BC03, BC04 y BC05 consultan la red de cuidado para aplicar los permisos vigentes. BC05 también comprueba que la alerta esté cerrada y que el profesional esté asignado al niño. La prueba de integración comprueba el efecto de la revocación en los tres módulos.
+## Registro y permisos
 
-Los perfiles `local` y `evaluation` ofrecen acceso de prueba a la API. La aceptación real de invitaciones necesita una cuenta con correo verificado. El perfil `dev` requiere `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`. El perfil `prod` valida que el esquema JPA ya exista.
+1. Registre una cuenta familiar, una de cuidador y una de psicología, cada una con su correo y contraseña.
+2. La familia registra un perfil infantil.
+3. Desde Red de cuidado, invita al correo de la cuenta de cuidador.
+4. El cuidador acepta en Mis vinculaciones.
+5. La familia autoriza al psicólogo por su correo desde Mis vinculaciones.
+6. Los datos de BC02–BC05 quedan disponibles según el rol, la propiedad y las autorizaciones activas.
 
-## Prueba desde Angular
+Retirar al cuidador o al psicólogo revoca el acceso a los datos del niño. Elegir el rol de psicología al registrarse no vincula pacientes automáticamente.
 
-Con el perfil `local`, el backend crea un perfil infantil compartido y asigna tres cuentas de prueba. La sesión de Angular se obtiene en `GET /api/v1/local-demo/session` con HTTP Basic. Usa `7001` para familia, `7002` para cuidador y `7003` para psicóloga, con contraseña `demo123`. La contraseña `demo123` funciona en el perfil `local`.
+## IAM
 
-En el frontend, ejecuta `npm start` y abre `http://localhost:4200/backend-local`. Angular reenvía las solicitudes de esa vista a Spring Boot en el puerto 8080.
+La implementación adapta la estructura de learning-center-platform-master-main.zip del profesor: comandos SignUp/SignIn, servicio de comandos, agregado User, repositorio, BCrypt, servicio JWT, filtro Bearer y controladores REST.
 
-## Demo pública en Render
+- POST /api/v1/users: registro con email, password, role, firstName, lastName y phone opcional.
+- POST /api/v1/tokens: inicio de sesión con email y password; devuelve token, expiresAt y datos públicos de la cuenta.
+- GET /api/v1/users/me: cuenta autenticada.
+- DELETE /api/v1/tokens/current: cierre de sesión e invalidación del token.
+- GET /api/v1/children/accessible: perfiles propios o autorizados.
+- GET /api/v1/care-invitations: invitaciones del cuidador autenticado.
+- GET/POST /api/v1/children/{id}/professionals y DELETE /{accountId}: profesionales autorizados por la familia.
 
-Crea un **Web Service** en Render desde este repositorio, selecciona **Docker** y el plan **Free**. Usa la rama que contiene el `Dockerfile` y deja la raíz en blanco. El contenedor arranca con el perfil `public-demo` y usa el puerto `PORT` de Render.
+Las contraseñas se guardan con BCrypt. Los tokens duran una hora por defecto, se comprueba su firma y expiración y pueden revocarse al cerrar sesión. Los identificadores IAM comienzan en 10000 para evitar atribuir a cuentas nuevas los registros de las antiguas cuentas de evaluación.
 
-- **Health Check Path**: `/api/v1/public-demo/health`.
-- **FRONTEND_ORIGIN**: el origen HTTPS del sitio Angular, sin ruta ni barra final.
+El registro utiliza el correo como identificador y no incluye verificación del buzón, recuperación de contraseña por correo ni acreditación profesional. Las invitaciones se consultan dentro de Kinemo. La familia debe conocer la cuenta a la que autoriza.
 
-La demo sirve únicamente datos ficticios en `GET /api/v1/public-demo/snapshot`. Las rutas de escritura y las consultas privadas quedan bloqueadas en este perfil.
+Swagger permanece visible sin iniciar sesión. Para ejecutar operaciones protegidas, obtenga un token en POST /api/v1/tokens y péguelo en Authorize → bearerAuth.
 
-## Evaluación protegida en Render
+## Render y PostgreSQL
 
-Crea una base de datos **Render Postgres** exclusiva para evaluación y un **Web Service** Docker en la misma región. Usa la rama `main`, deja la raíz en blanco y configura el Health Check Path en `/health`.
+Utilice Docker y el perfil evaluation. Configure:
 
-| Variable | Valor |
-| --- | --- |
-| `SPRING_PROFILES_ACTIVE` | `evaluation` |
-| `EVAL_JDBC_URL` | `jdbc:postgresql://HOST_INTERNO:5432/NOMBRE_DB` |
-| `EVAL_DB_USER` | Usuario de Render Postgres |
-| `EVAL_DB_PASSWORD` | Contraseña de Render Postgres |
-| `EVAL_FRONTEND_ORIGIN` | Origen HTTPS del sitio Angular, sin barra final |
-| `EVAL_FAMILY_PASSWORD` | Contraseña de la cuenta Familia (`7001`) |
-| `EVAL_CAREGIVER_PASSWORD` | Contraseña de la cuenta Cuidador (`7002`) |
-| `EVAL_PSYCHOLOGIST_PASSWORD` | Contraseña de la cuenta Psicóloga (`7003`) |
+- SPRING_PROFILES_ACTIVE=evaluation
+- EVAL_JDBC_URL=jdbc:postgresql://HOST:5432/BASE
+- EVAL_DB_USER y EVAL_DB_PASSWORD correspondientes a PostgreSQL.
+- EVAL_FRONTEND_ORIGIN con el origen HTTPS exacto del frontend.
+- IAM_JWT_SECRET: clave aleatoria de al menos 32 bytes, guardada únicamente en Render.
+- Health Check Path: /health
 
-Usa tres contraseñas distintas de 16 a 72 caracteres ASCII imprimibles. Compártelas con los evaluadores por un canal privado y configura los valores únicamente en el backend. Las cuentas comparten un perfil de prueba y los cambios se guardan en Postgres, incluidos los archivos de apoyo visual. Las invitaciones para cuentas externas y su aceptación con correo verificado requieren IAM. Usa una base de datos vacía y datos de prueba para la evaluación.
+Las variables EVAL_FAMILY_PASSWORD, EVAL_CAREGIVER_PASSWORD y EVAL_PSYCHOLOGIST_PASSWORD ya no se utilizan. No hay accesos HTTP Basic en el ejecutable normal. Las cuentas de evaluación permanecen únicamente como fixtures de pruebas.
 
-Abre `/swagger-ui/index.html` en el servicio. Usa el identificador y la contraseña de la cuenta en HTTP Basic. Para ejecutar escrituras desde Swagger, configura también el valor `evaluation` en la autorización `evaluationIntent`.
+El arranque agrega las tablas iam_users y iam_token_sessions y la secuencia IAM. No se eliminan tablas ni se reasignan los registros anteriores. Las asignaciones de profesionales utilizan BC04 y las invitaciones utilizan BC02.
+
+Antes de desplegar, guarde IAM_JWT_SECRET con Save only. Después despliegue el backend, verifique /health y actualice el frontend con KINEMO_EVALUATION_API_BASE apuntando a su API.
+
+## Verificación
+
+    mvn verify
+
+Las pruebas IAM comprueban registro, hashing, duplicados, roles, credenciales incorrectas, JWT alterado o expirado, revocación, aislamiento de cuentas, invitaciones y acceso entre contextos.
+
+Las pruebas antiguas activan explícitamente legacy-demo. Sus cuentas y su controlador de sesión están en src/test y no se incluyen en el JAR de la aplicación.

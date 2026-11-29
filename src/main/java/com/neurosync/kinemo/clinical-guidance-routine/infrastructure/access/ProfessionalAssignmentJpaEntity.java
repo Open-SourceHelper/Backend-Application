@@ -8,6 +8,8 @@ public class ProfessionalAssignmentJpaEntity {
     @Column(nullable=false) private boolean active;
     protected ProfessionalAssignmentJpaEntity(){}
     public String getChildId(){ return childId; }
+    public String getId(){ return id; }
+    public String getProfessionalId(){ return professionalId; }
     public ProfessionalAssignmentJpaEntity(String id,String childId,String professionalId,boolean active){
         this.id=id;this.childId=childId;this.professionalId=professionalId;this.active=active;
     }

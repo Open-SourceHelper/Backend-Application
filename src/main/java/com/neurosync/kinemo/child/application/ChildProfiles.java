@@ -19,18 +19,31 @@ import java.util.List;
 public class ChildProfiles {
     private final ChildRepository children;
     private final ChildAccessService access;
+    private final ProfessionalChildren professionals;
 
-    public ChildProfiles(ChildRepository children, ChildAccessService access) {
+    public ChildProfiles(ChildRepository children, ChildAccessService access, org.springframework.beans.factory.ObjectProvider<ProfessionalChildren> professionals) {
         this.children = children;
         this.access = access;
+        this.professionals = professionals.getIfAvailable(() -> actor -> List.of());
     }
 
     public List<Child> list(Long actor) { return children.findByParentId(actor); }
+    public List<Child> accessible(Long actor) {
+        var result = new java.util.LinkedHashMap<Long, Child>();
+        list(actor).forEach(c -> result.put(c.getId(), c));
+        children.findByCaregiverId(actor).stream().filter(c -> access.activeCaregivers(c.getId().toString()).contains(actor.toString()))
+                .forEach(c -> result.put(c.getId(), c));
+        professionals.assignedTo(actor.toString()).forEach(id -> {
+            try { children.findById(Long.valueOf(id)).ifPresent(c -> result.put(c.getId(), c)); } catch (NumberFormatException ignored) {}
+        });
+        return List.copyOf(result.values());
+    }
 
     public Child get(Long actor, Long id) {
         var child = find(id);
         if (!child.getParentId().equals(actor)
-                && !access.activeCaregivers(id.toString()).contains(actor.toString())) {
+                && !access.activeCaregivers(id.toString()).contains(actor.toString())
+                && !professionals.assignedTo(actor.toString()).contains(id.toString())) {
             throw forbidden();
         }
         return child;

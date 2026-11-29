@@ -4,4 +4,5 @@ import java.util.List;
 public interface SpringDataProfessionalAssignmentRepository extends JpaRepository<ProfessionalAssignmentJpaEntity,String> {
     boolean existsByChildIdAndProfessionalIdAndActiveTrue(String childId,String professionalId);
     List<ProfessionalAssignmentJpaEntity> findByProfessionalIdAndActiveTrue(String professionalId);
+    List<ProfessionalAssignmentJpaEntity> findByChildIdAndActiveTrue(String childId);
 }
