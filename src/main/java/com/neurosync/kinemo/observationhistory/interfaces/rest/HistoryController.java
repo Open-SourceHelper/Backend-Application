@@ -16,19 +16,26 @@ import java.util.Locale;
 import java.util.UUID;
 
 @RestController
+@io.swagger.v3.oas.annotations.tags.Tag(name="Historial de episodios")
 @RequestMapping("/api/v1/children/{childId}/episodes")
 public class HistoryController {
     private final HistoryService history;
+    private final com.neurosync.kinemo.observationhistory.application.FilteredHistoryService filtered;
 
-    public HistoryController(HistoryService history) {
+    public HistoryController(HistoryService history, com.neurosync.kinemo.observationhistory.application.FilteredHistoryService filtered) {
+        this.filtered=filtered;
         this.history = history;
     }
 
     @GetMapping
+    @io.swagger.v3.oas.annotations.Operation(summary="Consultar episodios autorizados",description="Filtra antes de paginar: from/to son instantes ISO-8601 inclusivos; type es all, crisis u observation; severity es mild, moderate o severe; reviewed es true o false. Orden descendente por fecha e identificador.")
     public List<EpisodeDetails> list(Principal principal, @PathVariable @Size(max = 128) String childId,
                                      @RequestParam(defaultValue = "0") @Min(0) int page,
-                                     @RequestParam(defaultValue = "25") @Min(1) @Max(100) int size) {
-        return history.list(actor(principal), childId, page, size);
+                                     @RequestParam(defaultValue = "25") @Min(1) @Max(100) int size,
+                                     @RequestParam(required=false) Instant from, @RequestParam(required=false) Instant to,
+                                     @RequestParam(defaultValue="all") String type, @RequestParam(required=false) String severity,
+                                     @RequestParam(required=false) Boolean reviewed) {
+        return filtered.list(actor(principal), childId, new com.neurosync.kinemo.observationhistory.application.HistoryFilter(from,to,type,severity,reviewed),page,size);
     }
 
     @GetMapping("/{id}")

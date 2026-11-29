@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface EpisodeRepository extends JpaRepository<Episode, UUID> {
+public interface EpisodeRepository extends JpaRepository<Episode, UUID>, org.springframework.data.jpa.repository.JpaSpecificationExecutor<Episode> {
     List<Episode> findByChildIdOrderByOccurredAtDescIdDesc(String childId, Pageable page);
 
     Optional<Episode> findByIdAndChildId(UUID id, String childId);

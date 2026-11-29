@@ -34,6 +34,13 @@ public class UsersController {
         return new TokenResource(result.token().token(), result.token().expiresAt(), UserResource.from(result.user()));
     }
     @GetMapping("/users/me") public UserResource me(IamAuthentication actor) { return UserResource.from(actor.account()); }
+    public record UpdateProfileResource(@NotBlank @Size(max = 80) String firstName,
+        @NotBlank @Size(max = 80) String lastName, @Size(max = 30) String phone) {}
+    @PutMapping("/users/me")
+    public UserResource update(IamAuthentication actor, @Valid @RequestBody UpdateProfileResource request) {
+        return UserResource.from(users.handle(new UpdateProfileCommand(actor.account().getId(),
+            request.firstName(), request.lastName(), request.phone())));
+    }
     @DeleteMapping("/tokens/current") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(IamAuthentication actor) { tokens.revoke(actor.sessionId()); }
 }

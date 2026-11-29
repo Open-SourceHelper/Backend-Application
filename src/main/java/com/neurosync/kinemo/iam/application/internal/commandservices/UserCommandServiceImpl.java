@@ -37,4 +37,11 @@ public class UserCommandServiceImpl implements UserCommandService {
         return new SignedIn(user.get(), tokens.issue(user.get()));
     }
     private ResponseStatusException duplicate() { return new ResponseStatusException(HttpStatus.CONFLICT, "Este correo ya está registrado."); }
+    @Transactional
+    public User handle(UpdateProfileCommand command) {
+        var user = users.findById(command.accountId()).orElseThrow(
+            () -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        user.updateProfile(command.firstName(), command.lastName(), command.phone());
+        return users.saveAndFlush(user);
+    }
 }

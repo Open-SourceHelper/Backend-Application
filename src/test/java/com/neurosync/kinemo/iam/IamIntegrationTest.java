@@ -80,6 +80,16 @@ class IamIntegrationTest {
             .content("{\"firstName\":\"Otro\",\"lastName\":\"Niño\",\"birthDate\":\"2018-04-14\"}"))
             .andExpect(status().isForbidden());
     }
+    @Test void profileEditsPersistWithoutChangingRoleEmailOrAnotherAccount() throws Exception {
+        var account=account("CAREGIVER");var other=account("PARENT");
+        mvc.perform(put("/api/v1/users/me").header("Authorization",account.token()).contentType("application/json")
+            .content("{\"firstName\":\" Nombre nuevo \",\"lastName\":\"Apellido\",\"phone\":\"987654321\",\"role\":\"PARENT\",\"email\":\"other@example.test\"}"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.firstName").value("Nombre nuevo"))
+            .andExpect(jsonPath("$.role").value("CAREGIVER")).andExpect(jsonPath("$.email").value(account.email()));
+        mvc.perform(get("/api/v1/users/me").header("Authorization",account.token())).andExpect(status().isOk()).andExpect(jsonPath("$.phone").value("987654321"));
+        mvc.perform(get("/api/v1/users/me").header("Authorization",other.token())).andExpect(status().isOk()).andExpect(jsonPath("$.firstName").value("Persona"));
+        mvc.perform(put("/api/v1/users/me").header("Authorization",account.token()).contentType("application/json").content("{\"firstName\":\" \",\"lastName\":\"Apellido\"}")).andExpect(status().isBadRequest());
+    }
     @Test void rejectsAnExpiredTokenEvenIfItsSignatureIsValid() throws Exception {
         var account = account("PARENT");
         var key = io.jsonwebtoken.security.Keys.hmacShaKeyFor("kinemo-test-signing-secret-with-at-least-32-bytes".getBytes(java.nio.charset.StandardCharsets.UTF_8));

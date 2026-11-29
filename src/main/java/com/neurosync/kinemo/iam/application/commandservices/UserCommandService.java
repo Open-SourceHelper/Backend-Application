@@ -5,5 +5,6 @@ import com.neurosync.kinemo.iam.application.internal.outboundservices.tokens.Tok
 public interface UserCommandService {
     record SignedIn(User user, IssuedToken token) {}
     User handle(SignUpCommand command);
+    User handle(UpdateProfileCommand command);
     SignedIn handle(SignInCommand command);
 }

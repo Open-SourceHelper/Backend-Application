@@ -20,6 +20,16 @@ public class User {
     @Column(length = 30) private String phone;
     @Column(nullable = false) private Instant createdAt;
     protected User() {}
+    public void updateProfile(String firstName, String lastName, String phone) {
+        if (firstName == null || firstName.isBlank() || firstName.strip().length() > 80
+                || lastName == null || lastName.isBlank() || lastName.strip().length() > 80
+                || (phone != null && phone.strip().length() > 30)) {
+            throw new IllegalArgumentException("Datos personales inválidos");
+        }
+        this.firstName = firstName.strip();
+        this.lastName = lastName.strip();
+        this.phone = phone == null ? "" : phone.strip();
+    }
     public User(String email, String hash, Role role, String firstName, String lastName, String phone) {
         this.email = email; passwordHash = hash; this.role = role;
         this.firstName = firstName.strip(); this.lastName = lastName.strip(); this.phone = phone == null ? "" : phone.strip();
