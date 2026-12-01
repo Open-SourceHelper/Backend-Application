@@ -1,0 +1,34 @@
+{
+  "developModified": false,
+  "deploymentModified": false,
+  "backend": {
+    "tests": 43,
+    "failures": 0,
+    "errors": 0
+  },
+  "frontend": {
+    "tests": 70,
+    "warning": "Existing BC05 history stylesheet exceeds its warning budget",
+    "build": "passed"
+  },
+  "scope": "isolated local API and browser; no production data",
+  "bases": {
+    "frontend": "2ef216173475fcba60ea33f2c65747ece6ed2e98",
+    "backend": "5ad1ec2f7181d83109bf85527862e38e0c95a3c0"
+  },
+  "date": "2026-11-30",
+  "browser": {
+    "scenarios": [
+      "Registro e ingreso IAM desde la interfaz; cuenta familiar sin perfiles no consulta ni crea alertas ficticias",
+      "Perfil infantil del equipo, invitación del cuidador y autorización real del psicólogo compatibles con BC03",
+      "Selección de dos pacientes por nombre; evento automático dirigido al perfil correcto y aviso profesional bloqueante con JWT",
+      "Fallo de un segundo, SOS manual, aviso profesional e historial que se conserva al recargar",
+      "Vista móvil y navegación de regreso a rutinas e historial del equipo sin errores JavaScript"
+    ],
+    "errors": []
+  },
+  "http": {
+    "requests": 57,
+    "passed": true
+  }
+}
