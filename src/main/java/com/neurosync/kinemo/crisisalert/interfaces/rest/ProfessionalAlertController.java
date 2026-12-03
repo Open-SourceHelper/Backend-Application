@@ -16,6 +16,12 @@ public class ProfessionalAlertController {
     public List<CrisisAlertController.CrisisAlertResponse> pending(Principal principal) {
         return service.pending(principal.getName()).stream().map(CrisisAlertController.CrisisAlertResponse::from).toList();
     }
+    @GetMapping("/history")
+    public List<CrisisAlertController.CrisisAlertResponse> history(@RequestParam String childId, Principal principal) {
+        return service.history(childId, principal.getName()).stream()
+                .map(CrisisAlertController.CrisisAlertResponse::from).toList();
+    }
+
     @GetMapping("/{id}")
     public CrisisAlertController.CrisisAlertResponse detail(@PathVariable UUID id, Principal principal) {
         return CrisisAlertController.CrisisAlertResponse.from(service.detail(id, principal.getName()));

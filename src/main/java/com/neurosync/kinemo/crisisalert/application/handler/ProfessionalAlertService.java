@@ -30,6 +30,12 @@ public class ProfessionalAlertService {
                 .sorted(Comparator.comparing(CrisisAlert::createdAt)).limit(100).toList();
     }
     @Transactional(readOnly = true)
+    public List<CrisisAlert> history(String childId, String actor) {
+        if (!access.canReview(childId, actor)) throw notFound();
+        return alerts.findByChildId(childId);
+    }
+
+    @Transactional(readOnly = true)
     public CrisisAlert detail(UUID id, String actor) {
         var alert = alerts.findById(id).orElseThrow(() -> notFound());
         if (!access.canReview(alert.childId(), actor)) throw notFound();
