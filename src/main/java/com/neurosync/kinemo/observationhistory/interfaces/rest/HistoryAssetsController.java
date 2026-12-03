@@ -8,7 +8,7 @@ import java.security.Principal;
 import java.time.Instant;
 import java.util.*;
 import java.io.IOException;
-@io.swagger.v3.oas.annotations.tags.Tag(name="Historial de episodios",description="BC05: historial autorizado, evidencia visual y reportes del psicólogo asignado")
+@io.swagger.v3.oas.annotations.tags.Tag(name="Episode history",description="BC05: authorized history, visual evidence and assigned psychologist reports")
 @RestController @RequestMapping("/api/v1/children/{childId}/episodes")
 public class HistoryAssetsController {
     private final EpisodeEvidenceService evidence;private final FilteredHistoryService history;private final HistoryPdfRenderer pdf;

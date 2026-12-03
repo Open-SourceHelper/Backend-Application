@@ -16,7 +16,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 @RestController
-@io.swagger.v3.oas.annotations.tags.Tag(name="Historial de episodios")
+@io.swagger.v3.oas.annotations.tags.Tag(name="Episode history")
 @RequestMapping("/api/v1/children/{childId}/episodes")
 public class HistoryController {
     private final HistoryService history;

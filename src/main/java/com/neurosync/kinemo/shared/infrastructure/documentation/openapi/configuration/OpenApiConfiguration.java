@@ -27,20 +27,20 @@ public class OpenApiConfiguration {
                 .scheme(legacy ? "basic" : "bearer");
         if (legacy) scheme.description("Fixture exclusiva de pruebas; no disponible en el despliegue IAM.");
         else scheme.bearerFormat("JWT").description(
-                "Registra tu cuenta en POST /api/v1/users e inicia sesión en POST /api/v1/tokens. "
-                + "En Authorize pega solamente el token. Cada operación comprueba los permisos sobre el niño.");
+                "Register at POST /api/v1/users and sign in at POST /api/v1/tokens. "
+                + "Paste only the token in Authorize. Each operation checks authorization for the child.");
         return new OpenAPI()
                 .info(new Info().title("Kinemo API").version(version)
-                        .description("BC01 Identidad y acceso; BC02 Perfil infantil y red de cuidado; "
-                                + "BC03 Alertas de crisis; BC04 Orientaciones clínicas y rutinas; BC05 Historial de episodios. "
-                                + "Swagger y OpenAPI son públicos. Las cuentas nuevas empiezan sin pacientes. "
-                                + "Las alertas de pulsera son simuladas y las notificaciones son internas a la aplicación.")
+                        .description("BC01 Identity and access; BC02 Child profile and care network; "
+                                + "BC03 Crisis alerts; BC04 Clinical guidance and routines; BC05 Episode history. "
+                                + "Swagger and OpenAPI are public. New accounts start without patients. "
+                                + "Wristband alerts are simulated and notifications are internal to the application.")
                         .contact(new Contact().name("Equipo NeuroSync")
                                 .url("https://github.com/Open-SourceHelper/Backend-Application"))
                         .license(new License().name("MIT").url("https://opensource.org/licenses/MIT")))
-                .externalDocs(new ExternalDocumentation().description("Ejecución y documentación de Kinemo")
+                .externalDocs(new ExternalDocumentation().description("Kinemo execution and documentation")
                         .url("https://github.com/Open-SourceHelper/Backend-Application#readme"))
-                .servers(List.of(new Server().url("/").description("API del mismo entorno que Swagger")))
+                .servers(List.of(new Server().url("/").description("API in the same environment as Swagger")))
                 .addSecurityItem(new SecurityRequirement().addList(securityName))
                 .components(new Components().addSecuritySchemes(securityName, scheme));
     }

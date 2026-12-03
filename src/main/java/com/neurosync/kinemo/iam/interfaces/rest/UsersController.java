@@ -10,7 +10,7 @@ import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import java.time.Instant;
 import io.swagger.v3.oas.annotations.tags.Tag;
-@RestController @RequestMapping("/api/v1") @Tag(name = "IAM", description = "Registro, autenticación y cierre de sesión")
+@RestController @RequestMapping("/api/v1") @Tag(name = "IAM", description = "Registration, authentication and sign-out")
 public class UsersController {
     private final UserCommandService users; private final TokenService tokens;
     public UsersController(UserCommandService users, TokenService tokens) { this.users = users; this.tokens = tokens; }
