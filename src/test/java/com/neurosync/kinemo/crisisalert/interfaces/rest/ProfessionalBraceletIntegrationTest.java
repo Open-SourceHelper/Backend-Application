@@ -80,6 +80,19 @@ class ProfessionalBraceletIntegrationTest {
         mvc.perform(post(ROOT + "/professional-notifications/" + id + "/review")
                 .with(httpBasic("7001", "demo123"))).andExpect(status().isNotFound());
     }
+    @Test void reviewedIncidentRemainsVisibleOnlyWhileAssigned() throws Exception {
+        var id = create();
+        mvc.perform(post(ROOT + "/professional-notifications/" + id + "/review")
+                .with(httpBasic("7003", "demo123"))).andExpect(status().isOk());
+        var history = ROOT + "/professional-notifications/history";
+        mvc.perform(get(history).param("childId", child()).with(httpBasic("7003", "demo123")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(id));
+        assignments.deleteById("local-angular-" + child());
+        assignments.flush();
+        mvc.perform(get(history).param("childId", child()).with(httpBasic("7003", "demo123")))
+                .andExpect(status().isNotFound());
+    }
+
     @Test void currentAssignmentIsRequiredForEveryReadAndAcknowledgement() throws Exception {
         var id = create();
         assertTrue(isPending(id, "7003"));
