@@ -74,6 +74,12 @@ class IamCrisisWorkflowTest {
                 .andExpect(status().isOk()).andExpect(content().json("[]"));
         mvc.perform(get(ROOT + "/" + id).header("Authorization", family.auth()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ACTIVE"));
+        mvc.perform(get(ROOT).param("childId", child).header("Authorization", psychologist.auth()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(id));
+        mvc.perform(get(ROOT + "/" + id).header("Authorization", psychologist.auth()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ACTIVE"));
+        mvc.perform(patch(ROOT + "/" + id + "/attend").header("Authorization", psychologist.auth()))
+                .andExpect(status().isForbidden());
         mvc.perform(post(ROOT).header("Authorization", family.auth()).contentType("application/json")
                 .content(json.writeValueAsString(Map.of("childId", child)))).andExpect(status().isConflict());
     }
@@ -88,6 +94,10 @@ class IamCrisisWorkflowTest {
         mvc.perform(get(ROOT + "/professional-notifications").header("Authorization", psychologist.auth()))
                 .andExpect(status().isOk()).andExpect(content().json("[]"));
         mvc.perform(post(ROOT + "/professional-notifications/" + id + "/review").header("Authorization", psychologist.auth()))
+                .andExpect(status().isNotFound());
+        mvc.perform(get(ROOT).param("childId", child).header("Authorization", psychologist.auth()))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(ROOT + "/" + id).header("Authorization", psychologist.auth()))
                 .andExpect(status().isNotFound());
         mvc.perform(delete("/api/v1/tokens/current").header("Authorization", family.auth())).andExpect(status().isNoContent());
         mvc.perform(get(ROOT + "/" + id).header("Authorization", family.auth())).andExpect(status().isUnauthorized());
